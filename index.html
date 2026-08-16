@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passepartool — Passepartoutmaße berechnen</title>
+<meta name="description" content="Passepartoutmaße online berechnen: Sichtöffnung, Randbreiten mit optischem Ausgleich, Doppelpassepartout und Kartonbedarf. Kostenlos, ohne Anmeldung, ohne Cookies.">
+<meta name="author" content="Carsten Barth">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f4f2ec">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Passepartool — Passepartoutmaße berechnen">
+<meta property="og:description" content="Sichtöffnung, Randbreiten und Kartonbedarf berechnen — für Maschinenschnitt wie für den Handschneider.">
+<meta property="og:locale" content="de_DE">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:url" content="https://www.passepartool.de">
+<link rel="canonical" href="https://www.passepartool.de">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' fill='%23fbfaf7' stroke='%231c1b18' stroke-width='2.5'/%3E%3Crect x='8' y='8' width='16' height='14' fill='none' stroke='%23186B4B' stroke-width='2.5'/%3E%3C/svg%3E">
+<style>
+
+:root{
+  --paper:#f4f2ec;
+  --card:#fbfaf7;
+  --ink:#1c1b18;
+  --muted:#79756c;
+  --faint:#a5a096;
+  --line:#e0dcd2;
+  --rule:#c9c4b8;
+
+  --accent:#186B4B;
+  --accent-weak:#e5efea;
+
+  --warn:#a3341f;
+  --warn-weak:#f6e8e4;
+
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+
+  --r:3px;
+  --shadow:0 1px 2px rgba(28,27,24,.05), 0 6px 18px -8px rgba(28,27,24,.10);
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:96px}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--sans); font-size:15px; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+
+.masthead{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;
+  padding:34px 0 26px;
+  background:var(--paper);
+  transition:padding .18s ease;
+}
+.masthead::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:var(--rule);opacity:0;transition:opacity .18s ease;
+}
+.masthead.compact::after{opacity:1}
+.masthead.compact{padding:14px 0 13px}
+.masthead.compact .glyph{width:40px;height:40px;border-width:1.5px}
+.masthead.compact .glyph::after{inset:7px 7px 10px;border-width:1.5px}
+.masthead.compact .wordmark h1{font-size:23px}
+.masthead.compact .wordmark .sub{opacity:0;max-height:0;margin-top:0;overflow:hidden}
+.mark .glyph,.wordmark h1,.wordmark .sub{
+  transition:width .18s ease,height .18s ease,font-size .18s ease,
+             opacity .18s ease,max-height .18s ease,margin-top .18s ease;
+}
+.wordmark .sub{max-height:20px}
+
+@media (prefers-reduced-motion:reduce){
+  .masthead,.mark .glyph,.wordmark h1,.wordmark .sub{transition:none}
+}
+.mark{display:flex;align-items:center;gap:20px;text-decoration:none;color:inherit}
+
+.mark .glyph{
+  width:60px;height:60px;flex:0 0 auto;position:relative;
+  background:var(--card);border:2px solid var(--ink);border-radius:1px;
+  box-shadow:var(--shadow);
+}
+.mark .glyph::after{
+  content:"";position:absolute;inset:11px 11px 16px;
+  border:2px solid var(--accent);border-radius:1px;
+}
+.mark:hover .glyph{border-color:var(--accent)}
+
+.wordmark{line-height:1.1}
+.wordmark h1{
+  font-size:34px;font-weight:600;letter-spacing:-.032em;margin:0;line-height:1.05;
+}
+.wordmark .sub{
+  display:block;font-family:var(--mono);font-size:10.5px;color:var(--muted);
+  letter-spacing:.22em;text-transform:uppercase;margin-top:7px;
+}
+
+.topnav{display:flex;gap:4px;font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase}
+.topnav a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:var(--r)}
+.topnav a:hover{color:var(--ink);background:var(--card)}
+.topnav a.on{color:var(--accent);background:var(--accent-weak)}
+.langswitch{display:flex;align-items:center;margin-left:10px;padding-left:12px;
+  border-left:1px solid var(--line)}
+.langswitch button{
+  background:transparent;border:0;color:var(--faint);cursor:pointer;
+  font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+  padding:8px 7px;border-radius:var(--r);transition:color .12s,background .12s;
+}
+.langswitch button:hover{color:var(--ink)}
+.langswitch button[aria-pressed="true"]{color:var(--accent);background:var(--accent-weak)}
+.langswitch .sep{color:var(--line);font-family:var(--mono);font-size:11px;user-select:none}
+
+.unitswitch{display:flex;align-items:center;gap:2px}
+.unitswitch button{
+  background:transparent;border:0;cursor:pointer;color:var(--faint);
+  font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 7px;border-radius:2px;transition:color .12s,background .12s;
+}
+.unitswitch button:hover{color:var(--ink)}
+.unitswitch button[aria-pressed="true"]{color:var(--accent);background:var(--accent-weak)}
+.unitswitch .sep{color:var(--line);font-family:var(--mono);font-size:10px;user-select:none}
+
+.inp .min{
+  position:absolute;top:50%;transform:translateY(-50%);
+  font-family:var(--mono);font-size:10.5px;color:var(--faint);
+  pointer-events:none;letter-spacing:.03em;
+}
+.inp.hasmin input{padding-right:104px}
+.inp.hasmin .min{right:44px}
+
+.ratio{margin:-4px 0 15px}
+.ratio-row{display:flex;align-items:stretch;gap:8px}
+.ratio-row select{flex:1;min-width:0}
+.swap{
+  flex:0 0 auto;width:40px;background:var(--paper);color:var(--muted);
+  border:1px solid var(--line);border-radius:var(--r);
+  font-size:15px;line-height:1;transition:color .12s,border-color .12s;
+}
+.swap:hover{color:var(--accent);border-color:var(--accent)}
+.swap[disabled]{opacity:.35;cursor:default}
+.swap[disabled]:hover{color:var(--muted);border-color:var(--line)}
+.eigenes{display:none;gap:8px;align-items:center;margin-top:9px}
+.eigenes.an{display:flex}
+.eigenes input{
+  width:68px;background:var(--paper);color:var(--ink);text-align:center;
+  border:1px solid var(--line);border-radius:var(--r);
+  padding:7px 6px;font-family:var(--mono);font-size:14px;
+}
+.eigenes input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-weak)}
+.eigenes .zu{color:var(--faint);font-family:var(--mono);font-size:14px}
+.ratio-now{
+  display:block;margin-top:8px;font-family:var(--mono);font-size:10.5px;
+  color:var(--faint);letter-spacing:.08em;
+}
+.ratio-now b{color:var(--accent);font-weight:400}
+
+.hero{
+  border-top:1px solid var(--rule);
+  padding:22px 0 26px;
+  display:flex;align-items:center;justify-content:space-between;gap:28px;
+}
+.hero p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.45}
+
+button{font-family:inherit;cursor:pointer;border-radius:var(--r)}
+.btn{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  background:var(--ink);color:var(--paper);border:1px solid var(--ink);
+  padding:12px 20px;box-shadow:var(--shadow);transition:opacity .12s;white-space:nowrap;flex:0 0 auto}
+.btn:hover{opacity:.85}
+
+.layout{display:grid;grid-template-columns:minmax(0,352px) minmax(0,1fr);gap:26px;align-items:start;padding-bottom:70px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);overflow:hidden}
+.panel + .panel{margin-top:20px}
+.panel > header{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:13px 20px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.012)}
+.panel > header h2{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--muted);margin:0}
+.panel > header .tag{font-family:var(--mono);font-size:10px;color:var(--faint);letter-spacing:.1em}
+.body{padding:20px}
+.body.tight{padding:16px 20px 20px}
+
+.seg{display:flex;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);
+  padding:3px;gap:3px;margin-bottom:20px}
+.seg button{flex:1;background:transparent;border:0;color:var(--muted);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  padding:9px 6px;border-radius:2px;transition:background .12s,color .12s}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(28,27,24,.10)}
+
+.field{margin-bottom:15px}
+.field:last-child{margin-bottom:0}
+label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row-4{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+
+.inp{position:relative;display:block}
+.inp input,select{width:100%;background:var(--paper);color:var(--ink);
+  border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;
+  font-family:var(--mono);font-size:15px;transition:border-color .12s,box-shadow .12s}
+.inp input{padding-right:44px}
+select{font-size:13.5px;font-family:var(--sans)}
+.inp input:focus,select:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-weak)}
+.inp input.bad{border-color:var(--warn);color:var(--warn);box-shadow:0 0 0 3px var(--warn-weak)}
+.inp .u{position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  font-family:var(--mono);font-size:10.5px;color:var(--faint);pointer-events:none;letter-spacing:.05em}
+
+.check{display:flex;align-items:flex-start;gap:11px;cursor:pointer;font-size:14px;padding:2px 0}
+.check input{width:16px;height:16px;margin-top:2px;accent-color:var(--accent);cursor:pointer;flex:0 0 auto}
+.hint{font-size:12.5px;color:var(--muted);margin:9px 0 0;line-height:1.5}
+.opt-body{margin-top:16px;padding-top:16px;border-top:1px dashed var(--rule)}
+input[type=range]{width:100%;accent-color:var(--accent);margin-top:2px}
+.rangeval{font-family:var(--mono);color:var(--accent)}
+
+.keyvals{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+.kv{background:var(--card);padding:18px 20px}
+.kv .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+.kv .v{font-family:var(--mono);font-size:26px;letter-spacing:-.025em;margin-top:6px;line-height:1.1}
+.kv .v em{font-style:normal;color:var(--faint);font-size:16px;margin:0 3px}
+.kv .v small{font-size:13px;color:var(--muted);margin-left:4px}
+.kv.wide{grid-column:1 / -1}
+
+.dims{list-style:none;margin:0;padding:0}
+.dims li{display:flex;align-items:baseline;gap:8px;padding:11px 0;border-bottom:1px dotted var(--rule)}
+.dims li:last-child{border-bottom:0}
+.dims .n{font-size:14px;white-space:nowrap}
+.dims .lead{flex:1;border-bottom:1px dotted var(--rule);transform:translateY(-3px);min-width:16px}
+.dims .val{font-family:var(--mono);font-size:15px;white-space:nowrap}
+.dims .val2{font-family:var(--mono);font-size:15px;color:var(--accent);white-space:nowrap;min-width:74px;text-align:right}
+.dimhead{display:flex;justify-content:flex-end;gap:14px;padding-bottom:8px;border-bottom:1px solid var(--rule);
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.dimhead span:first-child{margin-right:auto}
+.dimhead .c2{min-width:74px;text-align:right}
+
+.note{display:flex;gap:10px;font-size:13px;color:var(--muted);padding:11px 14px;
+  border-radius:var(--r);margin-top:10px;background:var(--paper);line-height:1.5}
+.note::before{content:"";flex:0 0 3px;background:var(--rule);border-radius:2px}
+.note strong{color:var(--ink);font-weight:600;font-family:var(--mono);font-size:12.5px}
+.note.ok::before{background:var(--accent)}
+.note.info::before{background:var(--faint)}
+.note.warn{background:var(--warn-weak);color:#7d2a18}
+.note.warn::before{background:var(--warn)}
+.note.warn strong{color:#5e1f12}
+
+.plate{background:var(--paper);border-top:1px solid var(--line);
+  padding:26px 20px;display:flex;justify-content:center;
+  background-image:radial-gradient(var(--rule) .5px, transparent .5px);
+  background-size:24px 24px;background-position:-1px -1px}
+svg{max-width:100%;height:auto;display:block}
+.dt{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+
+.page{max-width:68ch;padding:4px 0 80px}
+.page .body{padding:30px 34px 34px}
+.page h2{font-size:27px;font-weight:600;letter-spacing:-.025em;margin:0 0 6px}
+.page .lead{font-size:16px;color:var(--muted);margin:0 0 26px;line-height:1.5}
+.page h3{font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--accent);margin:30px 0 10px;padding-top:20px;border-top:1px solid var(--line)}
+.page p{margin:0 0 12px}
+.page a{color:var(--accent)}
+.page dl{margin:0}
+.page dt{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);margin-top:14px}
+.page dd{margin:3px 0 0}
+.ph{font-family:var(--mono);font-size:13px;background:var(--warn-weak);color:var(--warn);
+  padding:1px 6px;border-radius:2px;border:1px dashed rgba(163,52,31,.4)}
+
+footer{border-top:1px solid var(--rule);padding:24px 0 36px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--faint);text-transform:uppercase}
+footer nav{display:flex;gap:20px}
+footer a{color:var(--muted);text-decoration:none}
+footer a:hover{color:var(--accent)}
+
+@media (max-width:940px){
+  .wrap{padding:0 20px}
+  .layout{grid-template-columns:1fr;gap:20px}
+  .row-4{grid-template-columns:1fr 1fr}
+  .masthead{padding:28px 0 24px;gap:18px}
+  .mark{gap:16px}
+  .mark .glyph{width:48px;height:48px}
+  .mark .glyph::after{inset:9px 9px 13px}
+  .wordmark h1{font-size:26px}
+  .hero{flex-direction:column;align-items:flex-start;gap:18px}
+}
+@media (max-width:560px){
+  .wordmark h1{font-size:22px}
+  .wordmark .sub{font-size:9.5px;letter-spacing:.18em}
+}
+
+#sheet{display:none}
+@media print{
+  @page{size:A4 portrait;margin:15mm}
+  body{background:#fff;color:#000;font-size:10.5pt}
+  .wrap > *:not(#sheet){display:none !important}
+  #sheet{display:block !important}
+  .s-head{display:flex;justify-content:space-between;align-items:flex-end;
+    border-bottom:1.2pt solid #000;padding-bottom:8pt;margin-bottom:16pt}
+  .s-head h2{font-size:17pt;margin:0;font-weight:600;letter-spacing:-.02em}
+  .s-head .sub{font-size:8.5pt;color:#555;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase}
+  .s-head .meta{font-family:var(--mono);font-size:9pt;text-align:right;line-height:1.5}
+  .s-cols{display:grid;grid-template-columns:1fr 1fr;gap:20pt;align-items:start}
+  #sheet table{width:100%;border-collapse:collapse}
+  #sheet th{font-family:var(--mono);font-size:7.5pt;letter-spacing:.12em;text-transform:uppercase;
+    text-align:left;color:#000;border-bottom:.8pt solid #000;padding:0 6pt 5pt 0;font-weight:500}
+  #sheet th:last-child,#sheet td:last-child{text-align:right;padding-right:0}
+  #sheet td{padding:6pt 6pt 6pt 0;border-bottom:.4pt dotted #999;font-size:10pt}
+  #sheet td.num{font-family:var(--mono)}
+  #sheet .machine td.num{font-size:13pt;font-weight:600}
+  #sheet svg{max-height:96mm}
+  .s-steps{border-top:1pt solid #000;margin-top:18pt;padding-top:9pt;font-size:9.5pt}
+  .s-steps b{font-family:var(--mono);font-size:8pt;letter-spacing:.12em;text-transform:uppercase}
+  .s-steps ol{margin:6pt 0 0;padding-left:15pt}
+  .s-steps li{margin-bottom:3.5pt}
+  .s-steps strong{font-family:var(--mono)}
+  .s-sig{margin-top:22pt;font-size:8.5pt;color:#444;border-top:.4pt solid #999;padding-top:7pt;
+    display:flex;justify-content:space-between}
+}
+</style>
+</head>
+<body>
+<noscript>
+  <div style="max-width:1240px;margin:0 auto;padding:22px 32px 0">
+    <div style="border-left:3px solid #a3341f;background:#f6e8e4;color:#7d2a18;
+                padding:14px 18px;border-radius:3px;font-size:14px;line-height:1.5">
+      <strong>JavaScript ist deaktiviert.</strong> Die Berechnung findet vollständig in Ihrem Browser statt
+      und benötigt JavaScript. Es werden dabei keine Daten übertragen oder gespeichert.<br>
+      <span lang="en"><strong>JavaScript is disabled.</strong> The calculation runs entirely in your browser
+      and needs JavaScript. No data is transmitted or stored.</span>
+    </div>
+  </div>
+</noscript>
+<div class="wrap">
+
+<header class="masthead">
+  <a class="mark" href="#rechner">
+    <span class="glyph" aria-hidden="true"></span>
+    <span class="wordmark">
+      <h1>Passepartool</h1>
+      <span class="sub" data-de="Passepartoutmaße und Zuschnitt" data-en="Window mat dimensions and cutting">Passepartoutmaße und Zuschnitt</span>
+    </span>
+  </a>
+  <nav class="topnav" id="topnav">
+    <a href="#rechner" data-p="rechner" data-de="Rechner" data-en="Calculator">Rechner</a>
+    <a href="#kontakt" data-p="kontakt" data-de="Kontakt" data-en="Contact">Kontakt</a>
+    <span class="langswitch">
+      <button id="lang-de" aria-pressed="true" lang="de">DE</button><span class="sep">/</span><button id="lang-en" aria-pressed="false" lang="en">EN</button>
+    </span>
+  </nav>
+</header>
+
+<div id="view-rechner">
+  <div class="hero">
+    <p data-de="Sichtöffnung, Randbreiten und Kartonbedarf — für Maschinenschnitt wie für den Handschneider." data-en="Visible opening, border widths and board quantity — for machine cutting and hand cutters alike.">Sichtöffnung, Randbreiten und Kartonbedarf — für Maschinenschnitt wie für den Handschneider.</p>
+    <button class="btn" id="print" data-de="Arbeitszettel drucken" data-en="Print worksheet">Arbeitszettel drucken</button>
+  </div>
+
+  <div class="layout">
+
+  <div>
+    <div class="panel">
+      <header>
+        <h2 data-de="Maße" data-en="Dimensions">Maße</h2>
+        <span class="unitswitch" role="group" aria-label="Einheit">
+          <button id="u-mm" aria-pressed="true">mm</button><span class="sep">/</span><button id="u-in" aria-pressed="false">inch</button>
+        </span>
+      </header>
+      <div class="body">
+        <div class="seg" role="group" aria-label="Eingabeart">
+          <button id="m-frame" aria-pressed="true" data-de="Rahmenmaß" data-en="Frame size">Rahmenmaß</button>
+          <button id="m-margin" aria-pressed="false" data-de="Randbreiten" data-en="Border widths">Randbreiten</button>
+        </div>
+
+        <div id="frame-block">
+          <div class="field">
+            <label for="preset" data-de="Rahmen-Innenmaß" data-en="Frame opening">Rahmen-Innenmaß</label>
+            <select id="preset">
+              <option value="" data-de="Eigenes Maß" data-en="Custom size">Eigenes Maß</option>
+              <option value="180,240">180 × 240 mm</option>
+              <option value="210,297">210 × 297 mm — A4</option>
+              <option value="240,300">240 × 300 mm</option>
+              <option value="297,420">297 × 420 mm — A3</option>
+              <option value="300,400" selected>300 × 400 mm</option>
+              <option value="400,500">400 × 500 mm</option>
+              <option value="500,700">500 × 700 mm</option>
+              <option value="600,800">600 × 800 mm</option>
+              <option value="700,1000">700 × 1000 mm</option>
+            </select>
+          </div>
+          <div class="row">
+            <div class="field"><label for="fw" data-de="Breite" data-en="Width">Breite</label><span class="inp"><input type="text" inputmode="decimal" id="fw" value="300"><span class="u">mm</span></span></div>
+            <div class="field"><label for="fh" data-de="Höhe" data-en="Height">Höhe</label><span class="inp"><input type="text" inputmode="decimal" id="fh" value="400"><span class="u">mm</span></span></div>
+          </div>
+          <div class="ratio">
+            <label for="fr-ratio" data-de="Seitenverhältnis Rahmen" data-en="Aspect ratio frame">Seitenverhältnis Rahmen</label>
+            <span class="ratio-row">
+              <select id="fr-ratio"></select>
+              <button type="button" class="swap" id="fr-swap" aria-label="hochkant / quer" disabled>&#8646;</button>
+            </span>
+            <span class="eigenes" id="fr-eigen">
+              <input type="text" inputmode="decimal" id="fr-rw" value="4" aria-label="Verhältnis Breite">
+              <span class="zu">:</span>
+              <input type="text" inputmode="decimal" id="fr-rh" value="5" aria-label="Verhältnis Höhe">
+            </span>
+            <span class="ratio-now" id="fr-now"></span>
+          </div>
+        </div>
+
+        <div id="margin-block" style="display:none">
+          <div class="row-4">
+            <div class="field"><label for="mt" data-de="Rand oben" data-en="Border top">Rand oben</label><span class="inp"><input type="text" inputmode="decimal" id="mt" value="60"><span class="u">mm</span></span></div>
+            <div class="field"><label for="mr" data-de="Rand rechts" data-en="Border right">Rand rechts</label><span class="inp"><input type="text" inputmode="decimal" id="mr" value="60"><span class="u">mm</span></span></div>
+            <div class="field"><label for="mb" data-de="Rand unten" data-en="Border bottom">Rand unten</label><span class="inp"><input type="text" inputmode="decimal" id="mb" value="70"><span class="u">mm</span></span></div>
+            <div class="field"><label for="ml" data-de="Rand links" data-en="Border left">Rand links</label><span class="inp"><input type="text" inputmode="decimal" id="ml" value="60"><span class="u">mm</span></span></div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:15px">
+          <div class="field"><label for="iw" data-de="Bild Breite" data-en="Image width">Bild Breite</label><span class="inp"><input type="text" inputmode="decimal" id="iw" value="180"><span class="u">mm</span></span></div>
+          <div class="field"><label for="ih" data-de="Bild Höhe" data-en="Image height">Bild Höhe</label><span class="inp"><input type="text" inputmode="decimal" id="ih" value="240"><span class="u">mm</span></span></div>
+        </div>
+          <div class="ratio">
+            <label for="im-ratio" data-de="Seitenverhältnis Bild" data-en="Aspect ratio image">Seitenverhältnis Bild</label>
+            <span class="ratio-row">
+              <select id="im-ratio"></select>
+              <button type="button" class="swap" id="im-swap" aria-label="hochkant / quer" disabled>&#8646;</button>
+            </span>
+            <span class="eigenes" id="im-eigen">
+              <input type="text" inputmode="decimal" id="im-rw" value="4" aria-label="Verhältnis Breite">
+              <span class="zu">:</span>
+              <input type="text" inputmode="decimal" id="im-rh" value="5" aria-label="Verhältnis Höhe">
+            </span>
+            <span class="ratio-now" id="im-now"></span>
+          </div>
+
+        <div class="field" style="margin-top:15px">
+          <label for="ov" data-de="Überlappung je Seite" data-en="Overlap per side">Überlappung je Seite</label>
+          <span class="inp hasmin"><input type="text" inputmode="decimal" id="ov" value="4"><span class="min" id="ov-min">min. 1</span><span class="u">mm</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="balance-panel">
+      <header><h2 data-de="Randaufteilung" data-en="Border distribution">Randaufteilung</h2></header>
+      <div class="body">
+        <div class="field">
+          <label for="mode" data-de="Vertikale Verteilung" data-en="Vertical distribution">Vertikale Verteilung</label>
+          <select id="mode">
+            <option value="optic" selected data-de="Optischer Ausgleich — unten breiter" data-en="Optical balance — wider at bottom">Optischer Ausgleich — unten breiter</option>
+            <option value="equal" data-de="Gleichmäßig umlaufend" data-en="Equal all round">Gleichmäßig umlaufend</option>
+            <option value="sides" data-de="Oben wie seitlich, Rest unten" data-en="Top same as sides, rest at bottom">Oben wie seitlich, Rest unten</option>
+            <option value="golden" data-de="Goldener Schnitt" data-en="Golden ratio">Goldener Schnitt</option>
+          </select>
+        </div>
+        <div class="field" id="factor-field">
+          <label for="factor"><span data-de="Unterer Rand größer um" data-en="Bottom border larger by">Unterer Rand größer um</span> <span class="rangeval" id="factor-out">15 %</span></label>
+          <input type="range" id="factor" min="0" max="40" value="15" step="1">
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <header><h2 data-de="Doppelpassepartout" data-en="Double mat">Doppelpassepartout</h2></header>
+      <div class="body tight">
+        <label class="check"><input type="checkbox" id="dbl"> <span data-de="Mit Unterkarton" data-en="With undermat">Mit Unterkarton</span></label>
+        <div id="steg-hint"><p class="hint" data-de="Zweiter Karton hinter dem Ausschnitt, der als schmaler Steg sichtbar bleibt." data-en="A second board behind the opening, visible as a narrow reveal.">Zweiter Karton hinter dem Ausschnitt, der als schmaler Steg sichtbar bleibt.</p></div>
+        <div class="opt-body" id="steg-field" style="display:none">
+          <div class="field">
+            <label for="steg" data-de="Sichtbarer Steg" data-en="Visible reveal">Sichtbarer Steg</label>
+            <span class="inp"><input type="text" inputmode="decimal" id="steg" value="5"><span class="u">mm</span></span>
+            <p class="hint" data-de="Der Unterkarton bestimmt die Sichtöffnung, der Oberkarton öffnet entsprechend weiter." data-en="The undermat defines the visible opening; the top mat opens correspondingly wider.">Der Unterkarton bestimmt die Sichtöffnung, der Oberkarton öffnet entsprechend weiter.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <header><h2 data-de="Bogen und Bedarf" data-en="Sheet and quantity">Bogen und Bedarf</h2></header>
+      <div class="body tight">
+        <label class="check"><input type="checkbox" id="bogen"> <span data-de="Bogenausnutzung berechnen" data-en="Calculate sheet yield">Bogenausnutzung berechnen</span></label>
+        <div id="bogen-hint"><p class="hint" data-de="Ermittelt, wie viele Zuschnitte auf einen Kartonbogen passen und wie viele Bögen der Bedarf ergibt." data-en="Works out how many blanks fit on one board sheet and how many sheets the quantity requires.">Ermittelt, wie viele Zuschnitte auf einen Kartonbogen passen und wie viele Bögen der Bedarf ergibt.</p></div>
+        <div class="opt-body" id="bogen-field" style="display:none">
+          <div class="field">
+            <label for="bpreset" data-de="Bogenmaß" data-en="Sheet size">Bogenmaß</label>
+            <select id="bpreset">
+              <option value="" data-de="Eigenes Maß" data-en="Custom size">Eigenes Maß</option>
+              <option value="800,1200" selected>800 × 1200 mm</option>
+              <option value="810,1010">810 × 1010 mm</option>
+              <option value="1000,1400">1000 × 1400 mm</option>
+              <option value="700,1000">700 × 1000 mm</option>
+            </select>
+          </div>
+          <div class="row">
+            <div class="field"><label for="bw" data-de="Breite" data-en="Width">Breite</label><span class="inp"><input type="text" inputmode="decimal" id="bw" value="800"><span class="u">mm</span></span></div>
+            <div class="field"><label for="bh" data-de="Höhe" data-en="Height">Höhe</label><span class="inp"><input type="text" inputmode="decimal" id="bh" value="1200"><span class="u">mm</span></span></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="need" data-de="Bedarf" data-en="Quantity">Bedarf</label><span class="inp"><input type="text" inputmode="decimal" id="need" value="12"><span class="u">Stk</span></span></div>
+            <div class="field"><label for="kerf" data-de="Schnittzugabe" data-en="Cutting allowance">Schnittzugabe</label><span class="inp"><input type="text" inputmode="decimal" id="kerf" value="0"><span class="u">mm</span></span></div>
+          </div>
+          <label class="check" style="margin-top:14px"><input type="checkbox" id="grain"> <span data-de="Laufrichtung beachten" data-en="Respect grain direction">Laufrichtung beachten</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel">
+      <header><h2 data-de="Ergebnis" data-en="Result">Ergebnis</h2><span class="tag" id="tag-art">einfach</span></header>
+      <div class="keyvals">
+        <div class="kv"><div class="k" data-de="Sichtöffnung" data-en="Visible opening">Sichtöffnung</div><div class="v" id="r-sicht">—</div></div>
+        <div class="kv"><div class="k" data-de="Kartonzuschnitt" data-en="Board cut size">Kartonzuschnitt</div><div class="v" id="r-aussen">—</div></div>
+      </div>
+      <div class="body">
+        <div class="dimhead"><span data-de="Randbreiten" data-en="Border widths">Randbreiten</span><span id="lab-1">Karton</span><span class="c2" id="lab-2" style="display:none">Unterkarton</span></div>
+        <ul class="dims" id="r-dims"></ul>
+        <div id="r-notes"></div>
+      </div>
+      <div class="plate"><svg id="svg-pp" viewBox="0 0 440 500" role="img" aria-label="Maßstäbliche Vorschau des Passepartouts"></svg></div>
+    </div>
+
+    <div class="panel" id="bogen-result" style="display:none">
+      <header><h2 data-de="Bogenausnutzung" data-en="Sheet yield">Bogenausnutzung</h2><span class="tag" id="tag-anord">—</span></header>
+      <div class="keyvals">
+        <div class="kv"><div class="k" data-de="Je Bogen" data-en="Per sheet">Je Bogen</div><div class="v" id="r-pro">—</div></div>
+        <div class="kv"><div class="k" data-de="Bögen nötig" data-en="Sheets needed">Bögen nötig</div><div class="v" id="r-boegen">—</div></div>
+        <div class="kv wide"><div class="k" data-de="Verschnitt" data-en="Waste">Verschnitt</div><div class="v" id="r-verschnitt">—</div></div>
+      </div>
+      <div class="body" id="r-bnotes-wrap"><div id="r-bnotes"></div></div>
+      <div class="plate"><svg id="svg-bogen" viewBox="0 0 400 470" role="img" aria-label="Aufteilung des Bogens"></svg></div>
+    </div>
+  </div>
+  </div>
+</div>
+
+<div id="view-impressum" style="display:none">
+  <div class="page">
+    <div class="panel"><div class="body">
+      <div data-only="de">
+      <h2>Impressum</h2>
+      <p class="lead">Angaben gemäß § 5 DDG.</p>
+      <h3>Anbieter</h3>
+      <dl>
+        <dt>Name</dt><dd>Carsten Barth</dd>
+        <dt>Anschrift</dt><dd>Frohnhauser Platz 2</span><br>45145 Essen</dd>
+		<dt>Kontakt</dt><dd><a href="mailto:hey@passepartool.de">hey@passepartool.de</a></dd>
+      </dl>
+      <!--  <h3>Kontakt</h3>
+      <dl>
+       <dt>E-Mail</dt><dd><a href="mailto:hey@passepartool.de">hey@passepartool.de</a></dd>
+        <dt>Weitere Erreichbarkeit</dt><dd><span class="ph">[Telefon oder gleichwertig]</span></dd> 
+      </dl>-->
+      <h3>Verantwortlich für den Inhalt</h3>
+      <p>Carsten Barth</p>
+      <h3>Haftung für Inhalte</h3>
+      <p>Die Berechnungen werden nach bestem Wissen bereitgestellt, ersetzen aber nicht die eigene Prüfung vor dem Zuschnitt. Für Materialverlust durch fehlerhafte Maße wird keine Haftung übernommen.</p>
+      <h3>Haftung für Links</h3>
+      <p>Diese Seite enthält keine Verweise auf externe Angebote.</p>
+      <h3>Urheberrecht</h3>
+      <p>Die Inhalte dieser Seite unterliegen dem deutschen Urheberrecht.<br>© Carsten Barth, 2026.</p>
+    </div>
+      <div data-only="en" style="display:none">
+      <h2>Legal notice</h2>
+      <p class="lead">Information pursuant to § 5 DDG (German Digital Services Act).</p>
+      <h3>Provider</h3>
+      <dl>
+        <dt>Name</dt><dd>Carsten Barth</dd>
+        <dt>Address</dt><dd>Frohnhauser Platz 2</span><br>45145 Essen</dd>
+	    <dt>Contact</dt><dd><a href="mailto:hey@passepartool.de">hey@passepartool.de</a></dd>
+      </dl>
+      <!-- <h3>Contact</h3>
+      <dl>
+        <dt>E-mail</dt><dd><a href="mailto:hey@passepartool.de">hey@passepartool.de</a></dd>
+        <dt>Further means of contact</dt><dd><span class="ph">[telephone or equivalent]</span></dd> 
+      </dl> -->
+      <h3>Responsible for content</h3>
+      <p>Carsten Barth</p>
+      <h3>Liability for content</h3>
+      <p>The calculations are provided to the best of my knowledge but do not replace your own check before cutting. No liability is accepted for material lost through incorrect measurements.</p>
+      <h3>Liability for links</h3>
+      <p>This site contains no links to external offerings.</p>
+      <h3>Copyright</h3>
+      <p>The contents of this site are subject to German copyright law.<br>© Carsten Barth, 2026.</p>
+      <h3>Language</h3>
+      <p>This is a translation for convenience. In case of doubt the German version is authoritative.</p></div>
+    </div></div>
+  </div>
+</div>
+
+<div id="view-datenschutz" style="display:none">
+  <div class="page">
+    <div class="panel"><div class="body">
+      <div data-only="de">
+      <h2>Datenschutz</h2>
+      <p class="lead">Diese Seite erhebt keine personenbezogenen Daten. Alle Berechnungen laufen vollständig im Browser; eingegebene Maße werden weder gespeichert noch übertragen.</p>
+      <h3>Verantwortlich</h3>
+      <p>Carsten Barth<br><a href="mailto:hey@passepartool.de">hey@passepartool.de</a><br><br>Angaben siehe <a href="#impressum">Impressum</a></p>
+      <h3>Keine Erhebung durch die Anwendung</h3>
+      <p>Es werden keine Cookies gesetzt, kein Tracking eingesetzt und keine Analysedienste eingebunden. Es gibt kein Nutzerkonto und keine Anmeldung. Eingaben verlassen den Browser nicht.</p>
+      <h3>Keine Verbindungen zu Dritten</h3>
+      <p>Die Seite bindet keine externen Schriften, Skripte oder Medien ein. Verwendet werden ausschließlich die auf dem Gerät vorhandenen Systemschriften.</p>
+      <h3>Server-Logfiles</h3>
+      <p>Beim Aufruf verarbeitet der Hosting-Anbieter technisch notwendige Zugriffsdaten: IP-Adresse, Zeitpunkt des Abrufs, abgerufene Datei, übertragene Datenmenge und Browserkennung. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO, berechtigtes Interesse am technisch sicheren Betrieb. <!-- Speicherdauer nach Angaben des Anbieters: <span class="ph">[Hosting-Anbieter und Speicherdauer]</span>.--></p>
+      <h3>Ihre Rechte</h3>
+      <p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie das Recht auf Beschwerde bei einer Aufsichtsbehörde. Zuständig ist die Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen.</p>
+    </div>
+      <div data-only="en" style="display:none">
+      <h2>Privacy</h2>
+      <p class="lead">This site collects no personal data. All calculations run entirely in your browser; the measurements you enter are neither stored nor transmitted.</p>
+      <h3>Controller</h3>
+      <p>Carsten Barth<br><a href="mailto:hey@passepartool.de">hey@passepartool.de</a><br><br>See the <a href="#impressum">legal notice</a></p>
+      <h3>No collection by the application</h3>
+      <p>No cookies are set, no tracking is used and no analytics services are embedded. There is no user account and no sign-in. Your entries never leave the browser.</p>
+      <h3>No third-party connections</h3>
+      <p>The site embeds no external fonts, scripts or media. Only the system fonts present on your device are used.</p>
+      <h3>Server log files</h3>
+      <p>When the site is accessed, the hosting provider processes technically necessary access data: IP address, time of access, file requested, volume of data transferred and browser identification. The legal basis is Art. 6(1)(f) GDPR, legitimate interest in secure technical operation. <!-- Retention period according to the provider: <span class="ph">[hosting provider and retention period]</span>.--></p>
+      <h3>Your rights</h3>
+      <p>You have the right of access, rectification, erasure, restriction of processing, data portability and objection, as well as the right to lodge a complaint with a supervisory authority. The competent authority is the State Commissioner for Data Protection and Freedom of Information of North Rhine-Westphalia.</p>
+      <h3>Language</h3>
+      <p>This is a translation for convenience. In case of doubt the German version is authoritative.</p></div>
+    </div></div>
+  </div>
+</div>
+
+<div id="view-kontakt" style="display:none">
+  <div class="page">
+    <div class="panel"><div class="body">
+      <div data-only="de">
+      <h2>Kontakt</h2>
+      <p class="lead">Rückmeldungen zu Rechenwegen, Fehlern oder fehlenden Funktionen sind willkommen.</p>
+      <h3>E-Mail</h3>
+      <p><a href="mailto:hey@passepartool.de">hey@passepartool.de</a></p>
+      <h3>Hintergrund</h3>
+      <p>Passepartool ist aus dem wiederkehrenden Bedarf entstanden, Randbreiten und Kartonbedarf vor dem Zuschnitt sauber zu bestimmen — ohne Umrechnen im Kopf und ohne Probeschnitt ins Blaue. Er ist bewusst gerätunabhängig gehalten und funktioniert für den Maschinenschnitt ebenso wie für den Handschneider.</p>
+      <h3>Hinweis</h3>
+      <p>Die Angaben ersetzen keine eigene Kontrolle. Vor dem Zuschnitt teurer Kartons empfiehlt sich ein Probeschnitt auf Restmaterial.</p>
+    </div>
+      <div data-only="en" style="display:none">
+      <h2>Contact</h2>
+      <p class="lead">Feedback on the calculations, on errors or on missing features is welcome.</p>
+      <h3>E-mail</h3>
+      <p><a href="mailto:hey@passepartool.de">hey@passepartool.de</a></p>
+      <h3>Background</h3>
+      <p>Passepartool grew out of the recurring need to work out border widths and board quantities cleanly before cutting — without arithmetic in your head and without a test cut in the dark. It is deliberately kept independent of any particular device and works for machine cutting just as well as for a hand cutter.</p>
+      <h3>Note</h3>
+      <p>These figures do not replace your own check. Before cutting expensive board, a test cut on offcuts is advisable.</p></div>
+    </div></div>
+  </div>
+</div>
+
+<footer>
+  <span>© Carsten Barth, 2026</span>
+  <nav>
+    <a href="#impressum" data-de="Impressum" data-en="Legal notice">Impressum</a>
+    <a href="#datenschutz" data-de="Datenschutz" data-en="Privacy">Datenschutz</a>
+    <a href="#kontakt" data-de="Kontakt" data-en="Contact">Kontakt</a>
+  </nav>
+</footer>
+
+<div id="sheet">
+  <div class="s-head">
+    <div>
+      <h2 id="s-titel">Passepartout — Zuschnitt</h2>
+      <div class="sub" id="s-sub">Arbeitszettel · Passepartool</div>
+    </div>
+    <div class="meta" id="s-meta"></div>
+  </div>
+  <div class="s-cols">
+    <div>
+      <table class="machine">
+        <thead><tr><th>Rand</th><th id="s-th1">Karton</th><th id="s-th2" style="display:none">Unterkarton</th></tr></thead>
+        <tbody id="s-table"></tbody>
+      </table>
+      <table style="margin-top:16pt"><tbody id="s-masse"></tbody></table>
+    </div>
+    <div><svg id="s-svg" viewBox="0 0 440 500"></svg></div>
+  </div>
+  <div class="s-steps">
+    <b id="s-ablauf">Ablauf</b>
+    <ol id="s-steps"></ol>
+  </div>
+  <div class="s-sig"><span id="s-name">Name / Werkgruppe: ________________________</span><span id="s-datum">Geschnitten am: ____________</span></div>
+</div>
+
+</div>
+
+<script>
+"use strict";
+
+
+function sichtoeffnung(bild, ov){
+  return { w: bild.w - 2*ov, h: bild.h - 2*ov };
+}
+
+function raenderAusRahmen(rahmen, bild, ov, verteilung, faktor, steg){
+  const sicht = sichtoeffnung(bild, ov);
+  const ober  = { w: sicht.w + 2*steg, h: sicht.h + 2*steg };
+  const links = (rahmen.w - ober.w)/2;
+  const vert  = rahmen.h - ober.h;
+  let oben, unten;
+  switch(verteilung){
+    case "equal":  oben = unten = vert/2; break;
+    case "sides":  oben = links; unten = vert - links; break;
+    case "golden": oben = vert/2.618; unten = vert - oben; break;
+    default: { const f = 1 + faktor; oben = vert/(1+f); unten = vert - oben; }
+  }
+  return baue({w:rahmen.w,h:rahmen.h}, sicht, ober, {oben,unten,links,rechts:links}, steg);
+}
+
+function rahmenAusRaendern(bild, ov, m, steg){
+  const sicht = sichtoeffnung(bild, ov);
+  const ober  = { w: sicht.w + 2*steg, h: sicht.h + 2*steg };
+  return baue({w: ober.w+m.links+m.rechts, h: ober.h+m.oben+m.unten}, sicht, ober, m, steg);
+}
+
+function baue(aussen, sicht, ober, m, steg){
+  return { aussen, sicht, ober, raender:m, steg,
+    unter: steg > 0 ? {oben:m.oben+steg, unten:m.unten+steg, links:m.links+steg, rechts:m.rechts+steg} : null };
+}
+
+function pruefe(r, ov){
+  const out = [];
+  const set  = [r.raender.oben, r.raender.unten, r.raender.links, r.raender.rechts];
+  const alle = r.unter ? set.concat([r.unter.oben,r.unter.unten,r.unter.links,r.unter.rechts]) : set;
+  const min  = Math.min(...alle);
+
+  if (ov <= 0) out.push(["warn", t().warnOhneUeberlappung]);
+  if (r.sicht.w <= 0 || r.sicht.h <= 0){
+    out.push(["warn", t().warnUeberlappungZuGross]);
+    return out;
+  }
+  if (min < 0){ out.push(["warn", t().warnBildZuGross]); return out; }
+
+  if (min < 30)      out.push(["warn", t().warnRandSchmal]);
+  else if (min < 50) out.push(["info", t().infoRandKnapp]);
+  else               out.push(["ok",   t().okRand]);
+
+  if (r.unter)
+    out.push(["info", t().infoUnterkarton(fmt(r.steg+ov), fmt(2*r.steg))]);
+
+  if (modus === "frame" && r.aussen.h > 0 && r.ober.h > 0){
+    const vRahmen = r.aussen.w / r.aussen.h, vOeffnung = r.ober.w / r.ober.h;
+    if (Math.abs(vRahmen - vOeffnung) / vRahmen > 0.01)
+      out.push(["info", t().infoVerhUngleich]);
+  }
+  return out;
+}
+
+function nutzen(bogen, teil, laufrichtung, zugabe){
+  const B = bogen.w, H = bogen.h, b = teil.w + zugabe, h = teil.h + zugabe;
+  if (!(b > 0 && h > 0 && B > 0 && H > 0)) return null;
+  const feld = (bw,bh,tw,th,ox,oy) => {
+    const out = [], c = Math.floor(bw/tw), r = Math.floor(bh/th);
+    for (let i=0;i<c;i++) for (let j=0;j<r;j++) out.push({x:ox+i*tw, y:oy+j*th, w:tw, h:th});
+    return out;
+  };
+  const v = [{art:"einheitlich", f: feld(B,H,b,h,0,0)}];
+  if (!laufrichtung){
+    v.push({art:"gedreht", f: feld(B,H,h,b,0,0)});
+    const sp = Math.floor(B/b), restB = B - sp*b;
+    v.push({art:"rechts", f: feld(sp*b,H,b,h,0,0).concat(feld(restB,H,h,b,sp*b,0))});
+    const ze = Math.floor(H/h), restH = H - ze*h;
+    v.push({art:"unten", f: feld(B,ze*h,b,h,0,0).concat(feld(B,restH,h,b,0,ze*h))});
+  }
+  const best = v.reduce((a,x) => x.f.length > a.f.length ? x : a);
+  return { proBogen: best.f.length, anordnung: best.art, felder: best.f,
+           verschnitt: 1 - (best.f.length * teil.w * teil.h)/(B*H) };
+}
+
+
+const TXT = {
+  de:{
+    eigenesMass:"Eigenes Maß", min:"min.",
+    infoVerhUngleich:"Bild und Rahmen haben unterschiedliche Seitenverhältnisse. Die Ränder fallen seitlich und oben/unten deshalb unterschiedlich breit aus.",
+    frei:"Frei", eigenesVerh:"Eigenes …", aktuell:"aktuell",
+    quadratisch:"quadratisch", kleinbild:"Kleinbild", grossformat:"Großformat",
+    mittelformat:"Mittelformat", din:"DIN", passtGenau:"Verhältnis stimmt überein",
+    einfach:"einfach", doppelt:"doppelt",
+    karton:"Karton", oberkarton:"Oberkarton", unterkarton:"Unterkarton",
+    oben:"Oben", unten:"Unten", links:"Links", rechts:"Rechts",
+    sichtoeffnung:"Sichtöffnung",
+    stk:"Stk", bogenEinheit:"Bogen",
+    anordnung:{einheitlich:"einheitlich", gedreht:"gedreht",
+               rechts:"Reststreifen rechts", unten:"Reststreifen unten"},
+    warnOhneUeberlappung:"Ohne Überlappung fällt das Bild durch den Ausschnitt.",
+    warnUeberlappungZuGross:"Die Überlappung ist größer als das Bild — kein Ausschnitt möglich.",
+    warnBildZuGross:"Das Bild ist größer als der Rahmen — es bleibt kein Rand.",
+    warnRandSchmal:"Schmalster Rand unter 30 mm. Der Karton wirkt dann eher wie eine Kante.",
+    infoRandKnapp:"Ränder unter 50 mm wirken bei großen Formaten knapp.",
+    okRand:"Randbreiten im üblichen Bereich.",
+    infoUnterkarton:(a,b)=>"Der Unterkarton verdeckt das Bild um <strong>"+a+"</strong> ringsum, der Oberkarton öffnet um <strong>"+b+"</strong> weiter.",
+    warnPasstNicht:"Der Zuschnitt passt nicht auf diesen Bogen.",
+    infoDoppelbedarf:(st,be)=>"Doppelpassepartout: <strong>"+st+"</strong> Zuschnitte für "+be+" Passepartouts.",
+    infoVerschnitt:"Hoher Verschnitt. Ein anderes Rahmen- oder Bogenmaß nutzt den Karton besser aus.",
+    infoLaufrichtung:(f,n)=>"Ohne Laufrichtungszwang wären <strong>"+f+"</strong> statt "+n+" je Bogen möglich.",
+    zettelTitel:"Passepartout — Zuschnitt", zettelSub:"Arbeitszettel · Passepartool",
+    zBild:"Bildmaß", zUeberlappung:"Überlappung", zSicht:"Sichtöffnung",
+    zSteg:"Steg", zOeffnung:"Öffnung Oberkarton", zZuschnitt:"Kartonzuschnitt",
+    zArtEinfach:"Einfaches Passepartout", zArtDoppelt:"Doppelpassepartout",
+    zAblauf:"Ablauf", zName:"Name / Werkgruppe:", zDatum:"Geschnitten am:",
+    schritte:(m)=>[
+      "Karton auf <strong>"+m.zuschnitt+"</strong> zuschneiden"+(m.doppelt?" — zwei Bogen":"")+".",
+      "Karton mit der Rückseite nach oben einlegen.",
+      "Oberen Schnitt bei <strong>"+m.oben+"</strong> fahren.",
+      "Beide Seitenschnitte bei <strong>"+m.links+"</strong> fahren.",
+      "Unteren Schnitt bei <strong>"+m.unten+"</strong> fahren.",
+      m.doppelt ? "Unterkarton mit den Werten aus der Spalte Unterkarton schneiden."
+                : "Ecken prüfen, Grat mit dem Falzbein brechen.",
+      m.doppelt ? "Unterkarton mittig hinter den Oberkarton legen, Steg ringsum prüfen, dann verkleben." : ""
+    ]
+  },
+  en:{
+    eigenesMass:"Custom size", min:"min.",
+    infoVerhUngleich:"Image and frame have different aspect ratios. The side borders will therefore differ in width from the top and bottom ones.",
+    frei:"Free", eigenesVerh:"Custom …", aktuell:"current",
+    quadratisch:"square", kleinbild:"35 mm", grossformat:"large format",
+    mittelformat:"medium format", din:"ISO", passtGenau:"ratios match",
+    einfach:"single", doppelt:"double",
+    karton:"Mat", oberkarton:"Top mat", unterkarton:"Undermat",
+    oben:"Top", unten:"Bottom", links:"Left", rechts:"Right",
+    sichtoeffnung:"Visible opening",
+    stk:"pcs", bogenEinheit:"sheets",
+    anordnung:{einheitlich:"uniform", gedreht:"rotated",
+               rechts:"offcut strip right", unten:"offcut strip bottom"},
+    warnOhneUeberlappung:"Without an overlap the image falls through the opening.",
+    warnUeberlappungZuGross:"The overlap is larger than the image — no opening possible.",
+    warnBildZuGross:"The image is larger than the frame — no border remains.",
+    warnRandSchmal:"Narrowest border under 30 mm. The mat then reads as an edge rather than a border.",
+    infoRandKnapp:"Borders under 50 mm look tight on larger formats.",
+    okRand:"Border widths within the usual range.",
+    infoUnterkarton:(a,b)=>"The undermat covers <strong>"+a+"</strong> of the image all round; the top mat opens <strong>"+b+"</strong> wider.",
+    warnPasstNicht:"The blank does not fit on this sheet.",
+    infoDoppelbedarf:(st,be)=>"Double mat: <strong>"+st+"</strong> blanks for "+be+" mats.",
+    infoVerschnitt:"High waste. A different frame or sheet size would use the board better.",
+    infoLaufrichtung:(f,n)=>"Without the grain constraint <strong>"+f+"</strong> instead of "+n+" per sheet would be possible.",
+    zettelTitel:"Window mat — cutting sheet", zettelSub:"Worksheet · Passepartool",
+    zBild:"Image size", zUeberlappung:"Overlap", zSicht:"Visible opening",
+    zSteg:"Reveal", zOeffnung:"Top mat opening", zZuschnitt:"Board cut size",
+    zArtEinfach:"Single mat", zArtDoppelt:"Double mat",
+    zAblauf:"Procedure", zName:"Name / group of works:", zDatum:"Cut on:",
+    schritte:(m)=>[
+      "Cut the board to <strong>"+m.zuschnitt+"</strong>"+(m.doppelt?" — two sheets":"")+".",
+      "Place the board face down.",
+      "Make the top cut at <strong>"+m.oben+"</strong>.",
+      "Make both side cuts at <strong>"+m.links+"</strong>.",
+      "Make the bottom cut at <strong>"+m.unten+"</strong>.",
+      m.doppelt ? "Cut the undermat using the values from the undermat column."
+                : "Check the corners, break the burr with a bone folder.",
+      m.doppelt ? "Centre the undermat behind the top mat, check the reveal all round, then glue." : ""
+    ]
+  }
+};
+
+let sprache = "de";
+const t = () => TXT[sprache];
+
+
+const MM_PRO_ZOLL = 25.4;
+const MIN_UEBERLAPPUNG = 1;
+let einheit = "mm";
+
+const inMM  = v => einheit === "in" ? v * MM_PRO_ZOLL : v;
+const ausMM = v => einheit === "in" ? v / MM_PRO_ZOLL : v;
+const einheitName = () => einheit === "in" ? "in" : "mm";
+const trenner = () => sprache === "en" ? "." : ",";
+
+const VORLAGEN = {
+  rahmen:{
+    mm:[[180,240],[210,297,"A4"],[240,300],[297,420,"A3"],[300,400],[400,500],[500,700],[600,800],[700,1000]],
+    in:[[127,177.8],[203.2,254],[279.4,355.6],[406.4,508],[457.2,609.6],[609.6,914.4]]
+  },
+  bogen:{
+    mm:[[800,1200],[810,1010],[1000,1400],[700,1000]],
+    in:[[812.8,1016],[1016,1524],[762,1016]]
+  }
+};
+
+const VERHAELTNISSE = [
+  {v:"1,1",   a:1,  b:1,  name:"quadratisch"},
+  {v:"4,5",   a:4,  b:5,  name:"grossformat"},
+  {v:"6,7",   a:6,  b:7,  name:"mittelformat"},
+  {v:"3,4",   a:3,  b:4,  name:null},
+  {v:"2,3",   a:2,  b:3,  name:"kleinbild"},
+  {v:"9,16",  a:9,  b:16, name:null},
+  {v:"1,1.414", a:1, b:1.4142, name:"din"}
+];
+
+const verh = { fr:null, im:null };
+
+function verhLabel(r){
+  const zahlen = (r.b === 1.4142 ? "1 : √2" : r.a + " : " + r.b);
+  return zahlen + (r.name ? " — " + t()[r.name] : "");
+}
+
+function baueVerhaeltnisse(){
+  ["fr","im"].forEach(pre => {
+    const el = $(pre + "-ratio"), vorher = el.value;
+    el.innerHTML = '<option value="">' + t().frei + '</option>'
+      + VERHAELTNISSE.map(r => '<option value="' + r.v + '">' + verhLabel(r) + '</option>').join("")
+      + '<option value="eigen">' + t().eigenesVerh + '</option>';
+    el.value = [...el.options].some(o => o.value === vorher) ? vorher : "";
+  });
+}
+
+function verhText(w, h){
+  if (!(w > 0 && h > 0)) return "";
+  for (const r of VERHAELTNISSE){
+    for (const [a,b] of [[r.a,r.b],[r.b,r.a]]){
+      if (Math.abs((w/h) - (a/b)) / (a/b) < 0.006){
+        const za = (r.b === 1.4142) ? (a === 1 ? "1 : √2" : "√2 : 1") : a + " : " + b;
+        return za + (r.name ? " — " + t()[r.name] : "");
+      }
+    }
+  }
+  const f = (x) => x.toFixed(2).replace(".", trenner());
+  return w < h ? "1 : " + f(h/w) : f(w/h) + " : 1";
+}
+
+function verhAus(pre){
+  const wahl = $(pre + "-ratio").value;
+  if (!wahl) return null;
+  if (wahl === "eigen"){
+    const a = parse($(pre + "-rw").value), b = parse($(pre + "-rh").value);
+    return (a > 0 && b > 0) ? {a, b} : null;
+  }
+  const [a,b] = wahl.split(",").map(Number);
+  return {a, b};
+}
+
+function wendeAn(pre, wId, hId, fest){
+  const r = verh[pre];
+  if (!r) return;
+  const dez = einheit === "in" ? 3 : 1;
+  const setz = (id, wert) => $(id).value = String(+wert.toFixed(dez)).replace(".", trenner());
+  if (fest === "w"){
+    const w = parse($(wId).value);
+    if (w > 0) setz(hId, w * r.b / r.a);
+  } else {
+    const h = parse($(hId).value);
+    if (h > 0) setz(wId, h * r.a / r.b);
+  }
+}
+
+function zeigeVerhaeltnis(){
+  [["fr","fw","fh"],["im","iw","ih"]].forEach(([pre,wId,hId]) => {
+    const w = parse($(wId).value), h = parse($(hId).value);
+    const txt = verhText(w, h);
+    $(pre + "-now").innerHTML = txt ? t().aktuell + " <b>" + txt + "</b>" : "";
+    $(pre + "-swap").disabled = !verh[pre];
+  });
+}
+
+
+const $ = id => document.getElementById(id);
+let modus = "frame";
+
+const parse = s => { const v = parseFloat(String(s).replace(",", ".").trim()); return isFinite(v) ? v : NaN; };
+
+function arg(id){
+  const v = parse($(id).value);
+  $(id).classList.toggle("bad", isNaN(v) && $(id).value.trim() !== "");
+  return isNaN(v) ? 0 : inMM(v);
+}
+
+function ueberlappung(){
+  return Math.max(MIN_UEBERLAPPUNG, arg("ov"));
+}
+
+function zahl(mm){
+  const v = ausMM(mm);
+  const dez = einheit === "in" ? 3 : 1;
+  const glatt = Math.abs(v - Math.round(v)) < (einheit === "in" ? 0.0005 : 0.005);
+  let s = glatt ? String(Math.round(v))
+                : v.toFixed(dez).replace(/0+$/, "").replace(/\.$/, "");
+  return s.replace(".", trenner());
+}
+const fmt = mm => zahl(mm) + " " + einheitName();
+const paar = (a,b) => zahl(a) + ' <em>×</em> ' + zahl(b) + ' <small>' + einheitName() + '</small>';
+
+function akzent(){
+  return getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#186B4B";
+}
+
+function rechne(){
+  const bild = {w: arg("iw"), h: arg("ih")};
+  const ov   = ueberlappung();
+  const steg = $("dbl").checked ? arg("steg") : 0;
+
+  const r = modus === "frame"
+    ? raenderAusRahmen({w:arg("fw"), h:arg("fh")}, bild, ov, $("mode").value, parse($("factor").value)/100, steg)
+    : rahmenAusRaendern(bild, ov, {oben:arg("mt"), unten:arg("mb"), links:arg("ml"), rechts:arg("mr")}, steg);
+
+  zeigeMasse(r, bild, ov);
+  if ($("bogen").checked) zeigeBogen(r);
+  zeigeVerhaeltnis();
+}
+
+function zeigeMasse(r, bild, ov){
+  $("r-sicht").innerHTML  = paar(r.sicht.w, r.sicht.h);
+  $("r-aussen").innerHTML = paar(r.aussen.w, r.aussen.h);
+
+  const doppelt = !!r.unter;
+  $("tag-art").textContent = doppelt ? t().doppelt : t().einfach;
+  $("lab-2").style.display = doppelt ? "" : "none";
+  $("s-th2").style.display = doppelt ? "" : "none";
+  $("lab-1").textContent = $("s-th1").textContent = doppelt ? t().oberkarton : t().karton;
+  $("lab-2").textContent = $("s-th2").textContent = t().unterkarton;
+
+  const zeilen = [[t().oben,"oben"],[t().unten,"unten"],[t().links,"links"],[t().rechts,"rechts"]];
+  $("r-dims").innerHTML = zeilen.map(([n,k]) =>
+    `<li><span class="n">${n}</span><span class="lead"></span>` +
+    `<span class="val">${fmt(r.raender[k])}</span>` +
+    (doppelt ? `<span class="val2">${fmt(r.unter[k])}</span>` : "") + `</li>`).join("");
+
+  $("s-table").innerHTML = zeilen.map(([n,k]) =>
+    `<tr><td>${n}</td><td class="num">${fmt(r.raender[k])}</td>` +
+    (doppelt ? `<td class="num">${fmt(r.unter[k])}</td>` : "") + `</tr>`).join("");
+
+  $("r-notes").innerHTML = pruefe(r, ov).map(([t,x]) => `<div class="note ${t}">${x}</div>`).join("");
+
+  $("s-masse").innerHTML = `
+    <tr><td>${t().zBild}</td><td class="num">${fmt(bild.w)} × ${fmt(bild.h)}</td></tr>
+    <tr><td>${t().zUeberlappung}</td><td class="num">${fmt(ov)}</td></tr>
+    <tr><td>${t().zSicht}</td><td class="num">${fmt(r.sicht.w)} × ${fmt(r.sicht.h)}</td></tr>
+    ${doppelt ? `<tr><td>${t().zSteg}</td><td class="num">${fmt(r.steg)}</td></tr>
+    <tr><td>${t().zOeffnung}</td><td class="num">${fmt(r.ober.w)} × ${fmt(r.ober.h)}</td></tr>` : ""}
+    <tr><td>${t().zZuschnitt}</td><td class="num">${fmt(r.aussen.w)} × ${fmt(r.aussen.h)}</td></tr>`;
+
+  $("s-steps").innerHTML = t().schritte({
+    zuschnitt: fmt(r.aussen.w) + " × " + fmt(r.aussen.h),
+    oben:  fmt(r.raender.oben),
+    links: fmt(r.raender.links),
+    unten: fmt(r.raender.unten),
+    doppelt
+  }).filter(Boolean).map(x => `<li>${x}</li>`).join("");
+
+  const d = new Date();
+  $("s-meta").innerHTML =
+    `${fmt(r.aussen.w)} × ${fmt(r.aussen.h)}<br>` +
+    `${doppelt ? t().zArtDoppelt : t().zArtEinfach}<br>` +
+    `${String(d.getDate()).padStart(2,"0")}.${String(d.getMonth()+1).padStart(2,"0")}.${d.getFullYear()}`;
+
+  zeichnePP($("svg-pp"), r, bild, ov, false);
+  zeichnePP($("s-svg"), r, bild, ov, true);
+}
+
+function zeichnePP(svg, r, bild, ov, druck){
+  const W = 440, H = 500, pad = 42;
+  const {w,h} = r.aussen;
+  if (!(w > 0 && h > 0)){ svg.innerHTML = ""; return; }
+  const s  = Math.min((W-2*pad)/w, (H-2*pad)/h);
+  const ox = (W-w*s)/2, oy = (H-h*s)/2;
+  const cx = ox + r.raender.links*s, cy = oy + r.raender.oben*s;
+  const cw = Math.max(r.ober.w*s,0),  ch = Math.max(r.ober.h*s,0);
+  const sx = ox + (r.unter ? r.unter.links : r.raender.links)*s;
+  const sy = oy + (r.unter ? r.unter.oben  : r.raender.oben )*s;
+  const sw = Math.max(r.sicht.w*s,0), sh = Math.max(r.sicht.h*s,0);
+  const c = druck
+    ? {karton:"#fff", kante:"#000", akz:"#000", bild:"#aaa", txt:"#444"}
+    : {karton:"#fbfaf7", kante:"#1c1b18", akz:akzent(), bild:"#a5a096", txt:"#79756c"};
+
+  const li = (x1,y1,x2,y2) =>
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c.txt}" stroke-width=".6"/>`;
+
+  svg.innerHTML = `
+    <rect x="${sx-ov*s}" y="${sy-ov*s}" width="${bild.w*s}" height="${bild.h*s}"
+          fill="${c.bild}" fill-opacity=".16" stroke="${c.bild}" stroke-dasharray="4 3" stroke-width=".9"/>
+    ${r.unter ? `<path d="M${ox} ${oy}h${w*s}v${h*s}h${-w*s}z M${sx} ${sy}h${sw}v${sh}h${-sw}z"
+          fill="${c.karton}" fill-rule="evenodd" stroke="${c.kante}" stroke-width=".6" stroke-opacity=".45"/>` : ""}
+    <path d="M${ox} ${oy}h${w*s}v${h*s}h${-w*s}z M${cx} ${cy}h${cw}v${ch}h${-cw}z"
+          fill="${c.karton}" fill-rule="evenodd" stroke="${c.kante}" stroke-width="1.1"/>
+    <rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="none" stroke="${c.akz}" stroke-width="1.1"/>
+
+    ${li(ox, oy-17, ox+w*s, oy-17)}
+    ${li(ox, oy-21, ox, oy-13)}
+    ${li(ox+w*s, oy-21, ox+w*s, oy-13)}
+    <text class="dt" fill="${c.txt}" x="${ox+w*s/2}" y="${oy-23}" text-anchor="middle">${zahl(w)}</text>
+
+    ${li(ox-17, oy, ox-17, oy+h*s)}
+    ${li(ox-21, oy, ox-13, oy)}
+    ${li(ox-21, oy+h*s, ox-13, oy+h*s)}
+    <text class="dt" fill="${c.txt}" x="${ox-23}" y="${oy+h*s/2}" text-anchor="middle"
+          transform="rotate(-90 ${ox-23} ${oy+h*s/2})">${zahl(h)}</text>
+
+    <text class="dt" fill="${c.akz}" x="${sx+sw/2}" y="${sy+sh/2-2}" text-anchor="middle">${zahl(r.sicht.w)} × ${zahl(r.sicht.h)}</text>
+    <text class="dt" fill="${c.txt}" x="${sx+sw/2}" y="${sy+sh/2+13}" text-anchor="middle" opacity=".7">${t().sichtoeffnung}</text>
+
+    <text class="dt" fill="${c.txt}" x="${ox+w*s/2}" y="${oy+r.raender.oben*s/2+4}" text-anchor="middle">${zahl(r.raender.oben)}</text>
+    <text class="dt" fill="${c.txt}" x="${ox+w*s/2}" y="${oy+h*s-r.raender.unten*s/2+4}" text-anchor="middle">${zahl(r.raender.unten)}</text>
+    <text class="dt" fill="${c.txt}" x="${ox+r.raender.links*s/2}" y="${oy+h*s/2}" text-anchor="middle"
+          transform="rotate(-90 ${ox+r.raender.links*s/2} ${oy+h*s/2})">${zahl(r.raender.links)}</text>`;
+}
+
+function zeigeBogen(r){
+  const bogen = {w:arg("bw"), h:arg("bh")};
+  const bedarf = Math.max(0, Math.round(parse($("need").value) || 0));
+  const n = nutzen(bogen, r.aussen, $("grain").checked, arg("kerf"));
+  const svg = $("svg-bogen");
+
+  if (!n || n.proBogen === 0){
+    ["r-pro","r-boegen","r-verschnitt"].forEach(id => $(id).textContent = "—");
+    $("tag-anord").textContent = "—";
+    svg.innerHTML = "";
+    $("r-bnotes-wrap").style.display = "";
+    $("r-bnotes").innerHTML = `<div class="note warn">${t().warnPasstNicht}</div>`;
+    return;
+  }
+
+  const stueck = $("dbl").checked ? 2*bedarf : bedarf;
+  const boegen = Math.ceil(stueck / n.proBogen);
+  $("r-pro").innerHTML    = n.proBogen + ' <small>' + t().stk + '</small>';
+  $("r-boegen").innerHTML = boegen ? boegen + ' <small>' + t().bogenEinheit + '</small>' : "—";
+  $("r-verschnitt").innerHTML = (n.verschnitt*100).toFixed(1).replace(".", ",") + ' <small>%</small>';
+  $("tag-anord").textContent = t().anordnung[n.anordnung] || n.anordnung;
+
+  const W = 400, H = 470, pad = 28, akz = akzent();
+  const s = Math.min((W-2*pad)/bogen.w, (H-2*pad)/bogen.h);
+  const ox = (W-bogen.w*s)/2, oy = (H-bogen.h*s)/2;
+  svg.innerHTML =
+    `<rect x="${ox}" y="${oy}" width="${bogen.w*s}" height="${bogen.h*s}"
+       fill="#fbfaf7" stroke="#1c1b18" stroke-width="1"/>` +
+    n.felder.map(f => `<rect x="${ox+f.x*s}" y="${oy+f.y*s}" width="${f.w*s}" height="${f.h*s}"
+       fill="${akz}" fill-opacity=".07" stroke="${akz}" stroke-width=".9"/>`).join("") +
+    `<text class="dt" x="${ox+bogen.w*s/2}" y="${oy-11}" text-anchor="middle">${zahl(bogen.w)} × ${zahl(bogen.h)} ${einheitName()}</text>`;
+
+  const hin = [];
+  if ($("dbl").checked && bedarf)
+    hin.push(["info", t().infoDoppelbedarf(stueck, bedarf)]);
+  if (n.verschnitt > 0.35)
+    hin.push(["info", t().infoVerschnitt]);
+  if ($("grain").checked){
+    const frei = nutzen(bogen, r.aussen, false, arg("kerf"));
+    if (frei && frei.proBogen > n.proBogen)
+      hin.push(["info", t().infoLaufrichtung(frei.proBogen, n.proBogen)]);
+  }
+  $("r-bnotes").innerHTML = hin.map(([t,x]) => `<div class="note ${t}">${x}</div>`).join("");
+  $("r-bnotes-wrap").style.display = hin.length ? "" : "none";
+}
+
+const SEITEN = ["rechner","impressum","datenschutz","kontakt"];
+
+function setzeSprache(l){
+  sprache = (l === "en") ? "en" : "de";
+  document.documentElement.lang = sprache;
+
+  document.querySelectorAll("[data-de][data-en]").forEach(el => {
+    const wert = el.dataset[sprache];
+    if (wert !== undefined) el.textContent = wert;
+  });
+  document.querySelectorAll("[data-only]").forEach(el => {
+    el.style.display = (el.dataset.only === sprache) ? "" : "none";
+  });
+
+  $("lang-de").setAttribute("aria-pressed", sprache === "de");
+  $("lang-en").setAttribute("aria-pressed", sprache === "en");
+
+  baueVorlagen();
+  baueVerhaeltnisse();
+  zeigeEinheit();
+
+  document.title = sprache === "en"
+    ? "Passepartool — window mat calculator"
+    : "Passepartool — Passepartoutmaße berechnen";
+
+  $("s-titel").textContent  = t().zettelTitel;
+  $("s-sub").textContent    = t().zettelSub;
+  $("s-ablauf").textContent = t().zAblauf;
+  $("s-name").textContent   = t().zName + " ________________________";
+  $("s-datum").textContent  = t().zDatum + " ____________";
+
+  rechne();
+}
+
+function zeigeSeite(){
+  const roh = (location.hash || "#rechner").slice(1).split("/");
+  const lang = (roh[0] === "en" || roh[0] === "de") ? roh.shift() : "de";
+  const s = roh[0] || "rechner";
+  const ziel = SEITEN.includes(s) ? s : "rechner";
+
+  if (lang !== sprache) setzeSprache(lang);
+
+  SEITEN.forEach(n => $("view-"+n).style.display = n === ziel ? "" : "none");
+  document.querySelectorAll("#topnav a").forEach(a => {
+    a.classList.toggle("on", a.dataset.p === ziel);
+    if (a.dataset.p) a.setAttribute("href", "#" + (sprache === "en" ? "en/" : "") + a.dataset.p);
+  });
+  document.querySelectorAll("footer a[href^='#']").forEach(a => {
+    const z = a.getAttribute("href").replace(/^#(en\/|de\/)?/, "");
+    a.setAttribute("href", "#" + (sprache === "en" ? "en/" : "") + z);
+  });
+  document.querySelector(".mark").setAttribute("href", "#" + (sprache === "en" ? "en/" : "") + "rechner");
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange", zeigeSeite);
+
+function wechsleSprache(l){
+  const roh = (location.hash || "#rechner").slice(1).split("/");
+  if (roh[0] === "en" || roh[0] === "de") roh.shift();
+  const seite = roh[0] || "rechner";
+  location.hash = (l === "en" ? "en/" : "") + seite;
+  if (sprache !== l){ setzeSprache(l); zeigeSeite(); }
+}
+
+
+const FELDER = ["fw","fh","iw","ih","ov","mt","mr","mb","ml","steg","bw","bh","kerf"];
+
+$("m-frame").onclick  = () => setzeModus("frame");
+$("m-margin").onclick = () => setzeModus("margin");
+function setzeModus(m){
+  modus = m;
+  $("m-frame").setAttribute("aria-pressed", m === "frame");
+  $("m-margin").setAttribute("aria-pressed", m === "margin");
+  $("frame-block").style.display   = m === "frame" ? "" : "none";
+  $("margin-block").style.display  = m === "frame" ? "none" : "";
+  $("balance-panel").style.display = m === "frame" ? "" : "none";
+  rechne();
+}
+
+function baueVorlagen(){
+  [["preset","rahmen","fw","fh"],["bpreset","bogen","bw","bh"]].forEach(([sel, art]) => {
+    const el = $(sel), vorher = el.value;
+    el.innerHTML = '<option value="">' + t().eigenesMass + '</option>' +
+      VORLAGEN[art][einheit].map(([w,h,bez]) => {
+        const be = zahl(w) + " × " + zahl(h) + " " + einheitName() + (bez ? " — " + bez : "");
+        return '<option value="' + w + "," + h + '">' + be + '</option>';
+      }).join("");
+    el.value = [...el.options].some(o => o.value === vorher) ? vorher : "";
+  });
+}
+
+function zeigeEinheit(){
+  document.querySelectorAll(".inp .u").forEach(el => {
+    if (el.textContent === "mm" || el.textContent === "in") el.textContent = einheitName();
+  });
+  $("ov-min").textContent = t().min + " " + zahl(MIN_UEBERLAPPUNG);
+  $("u-mm").setAttribute("aria-pressed", einheit === "mm");
+  $("u-in").setAttribute("aria-pressed", einheit === "in");
+}
+
+const MASSFELDER = ["fw","fh","iw","ih","ov","mt","mr","mb","ml","steg","bw","bh","kerf"];
+
+function setzeEinheit(e){
+  if (e === einheit) return;
+  const alt = einheit;
+  MASSFELDER.forEach(id => {
+    const v = parse($(id).value);
+    if (isNaN(v)) return;
+    const mm = alt === "in" ? v * MM_PRO_ZOLL : v;
+    const neu = e === "in" ? mm / MM_PRO_ZOLL : mm;
+    const dez = e === "in" ? 3 : 1;
+    $(id).value = String(+neu.toFixed(dez)).replace(".", trenner());
+  });
+  einheit = e;
+  baueVorlagen();
+  zeigeEinheit();
+  rechne();
+}
+
+function presetIn(sel, aw, ah){
+  $(sel).onchange = e => {
+    if (!e.target.value) return;
+    const [w,h] = e.target.value.split(",").map(Number);
+    if (sel === "preset"){ $("fr-ratio").value = ""; $("fr-eigen").classList.remove("an"); verh.fr = null; }
+    const dez = einheit === "in" ? 3 : 1;
+    $(aw).value = String(+ausMM(w).toFixed(dez)).replace(".", trenner());
+    $(ah).value = String(+ausMM(h).toFixed(dez)).replace(".", trenner());
+    rechne();
+  };
+}
+presetIn("preset","fw","fh");
+presetIn("bpreset","bw","bh");
+
+$("mode").onchange = () => {
+  $("factor-field").style.display = $("mode").value === "optic" ? "" : "none";
+  rechne();
+};
+$("factor").oninput = () => { $("factor-out").textContent = $("factor").value + " %"; rechne(); };
+
+$("dbl").onchange = () => {
+  const an = $("dbl").checked;
+  $("steg-field").style.display = an ? "" : "none";
+  $("steg-hint").style.display  = an ? "none" : "";
+  rechne();
+};
+$("bogen").onchange = () => {
+  const an = $("bogen").checked;
+  $("bogen-field").style.display  = an ? "" : "none";
+  $("bogen-hint").style.display   = an ? "none" : "";
+  $("bogen-result").style.display = an ? "" : "none";
+  rechne();
+};
+$("grain").onchange = rechne;
+$("need").oninput   = rechne;
+FELDER.forEach(id => $(id).oninput = rechne);
+$("print").onclick  = () => window.print();
+
+(() => {
+  const kopf = document.querySelector(".masthead");
+  let stand = false;
+  addEventListener("scroll", () => {
+    const jetzt = scrollY > 40;
+    if (jetzt !== stand){ stand = jetzt; kopf.classList.toggle("compact", jetzt); }
+  }, {passive:true});
+})();
+
+(function(){
+  const kopf = document.querySelector(".masthead");
+  let stand = false;
+  const pruefe = () => {
+  };
+  window.addEventListener("scroll", pruefe, {passive:true});
+  pruefe();
+})();
+
+[["fr","fw","fh"],["im","iw","ih"]].forEach(([pre, wId, hId]) => {
+  $(pre + "-ratio").onchange = () => {
+    const wahl = $(pre + "-ratio").value;
+    $(pre + "-eigen").classList.toggle("an", wahl === "eigen");
+    verh[pre] = verhAus(pre);
+    wendeAn(pre, wId, hId, "w");
+    rechne();
+  };
+  $(pre + "-swap").onclick = () => {
+    if (!verh[pre]) return;
+    verh[pre] = {a: verh[pre].b, b: verh[pre].a};
+    if ($(pre + "-ratio").value === "eigen"){
+      const rw = $(pre + "-rw").value; $(pre + "-rw").value = $(pre + "-rh").value; $(pre + "-rh").value = rw;
+    }
+    const w = $(wId).value; $(wId).value = $(hId).value; $(hId).value = w;
+    rechne();
+  };
+  [pre + "-rw", pre + "-rh"].forEach(id => $(id).oninput = () => {
+    verh[pre] = verhAus(pre);
+    wendeAn(pre, wId, hId, "w");
+    rechne();
+  });
+  $(wId).addEventListener("input", () => { if (verh[pre]){ wendeAn(pre, wId, hId, "w"); rechne(); } });
+  $(hId).addEventListener("input", () => { if (verh[pre]){ wendeAn(pre, wId, hId, "h"); rechne(); } });
+});
+
+$("u-mm").onclick = () => setzeEinheit("mm");
+$("u-in").onclick = () => setzeEinheit("in");
+$("ov").onchange = () => {
+  const v = parse($("ov").value);
+  if (isNaN(v) || inMM(v) < MIN_UEBERLAPPUNG){
+    const dez = einheit === "in" ? 3 : 1;
+    $("ov").value = String(+ausMM(MIN_UEBERLAPPUNG).toFixed(dez)).replace(".", trenner());
+    rechne();
+  }
+};
+$("lang-de").onclick = () => wechsleSprache("de");
+$("lang-en").onclick = () => wechsleSprache("en");
+
+baueVorlagen();
+baueVerhaeltnisse();
+zeigeEinheit();
+zeigeSeite();
+rechne();
+</script>
+</body>
+</html>
